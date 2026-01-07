@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Web Templates Store</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0f172a;color:#fff}
+
+/* ===== HEADER (FINAL STICKY STYLE) ===== */
+header{
+position:sticky;top:0;z-index:1000;
+background:rgba(2,6,23,.85);
+backdrop-filter:blur(10px);
+border-bottom:1px solid rgba(255,255,255,.08);
+}
+.nav{
+max-width:1200px;margin:auto;
+display:flex;align-items:center;justify-content:space-between;
+padding:14px 18px
+}
+.logo{font-size:20px;font-weight:bold;color:#22c55e}
+.menu a{color:#fff;text-decoration:none;margin-left:18px;font-size:14px;opacity:.85}
+.menu a:hover{opacity:1}
+
+.container{max-width:1200px;margin:auto;padding:20px}
+
+/* FILTERS */
+.filters{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:25px 0}
+.filter-btn{padding:8px 16px;border-radius:20px;background:#1e293b;color:#fff;border:none;cursor:pointer}
+.filter-btn.active,.filter-btn:hover{background:#22c55e;color:#000}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.card{background:#111827;border-radius:14px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.45);transition:.3s}
+.card:hover{transform:translateY(-6px)}
+.card img{width:100%;height:140px;object-fit:cover}
+.info{padding:15px}
+.price{color:#22c55e;font-weight:bold;margin:8px 0}
+
+.buttons{display:flex;gap:8px}
+.btn{flex:1;padding:9px;border-radius:8px;text-align:center;color:#fff;text-decoration:none;font-size:14px;cursor:pointer;border:none}
+.preview{background:#0ea5e9}
+.buy{background:#22c55e;color:#000}
+
+/* MODAL COMMON */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:9999}
+.modal{background:#020617;width:95%;max-width:420px;border-radius:16px;overflow:hidden;position:relative}
+.close{position:absolute;top:10px;right:14px;cursor:pointer;font-size:18px}
+
+/* PREVIEW MODAL */
+.preview-header{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#020617;border-bottom:1px solid rgba(255,255,255,.08)}
+.toggle button{margin-left:6px;padding:6px 10px;border:none;border-radius:6px;cursor:pointer}
+iframe{width:100%;height:520px;border:none;background:#fff}
+.mobile iframe{width:375px;margin:auto;display:block}
+
+footer{text-align:center;padding:15px;font-size:13px;opacity:.6}
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">AdityaTemplates</div>
+    <div class="menu">
+      <a href="#">Home</a>
+      <a href="#">Templates</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="filters">
+    <button class="filter-btn active" data-cat="All">All</button>
+    <button class="filter-btn" data-cat="Business">Business</button>
+    <button class="filter-btn" data-cat="Portfolio">Portfolio</button>
+    <button class="filter-btn" data-cat="Hotel">Hotel</button>
+    <button class="filter-btn" data-cat="Restaurant">Restaurant</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<footer>© 2025 Aditya Templates • GitHub Live Demo • Drive ZIP</footer>
+
+<!-- PREVIEW MODAL -->
+
+<div class="modal-overlay" id="previewBox">
+  <div class="modal" id="previewModal">
+    <span class="close" onclick="closePreview()">✖</span>
+    <div class="preview-header">
+      <b id="pTitle"></b>
+      <div class="toggle">
+        <button onclick="setDesktop()">Desktop</button>
+        <button onclick="setMobile()">Mobile</button>
+      </div>
+    </div>
+    <iframe id="previewFrame" allowfullscreen></iframe>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+
+<div class="modal-overlay" id="paymentBox">
+  <div class="modal" style="max-width:360px">
+    <span class="close" onclick="closePayment()">✖</span>
+    <div style="padding:20px;text-align:center">
+      <h3 id="payTitle">Pay & Download</h3>
+      <p style="margin:10px 0">Amount: <b>₹199</b></p>
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=YOURUPI@upi&pn=AdityaTemplates&am=199" style="border-radius:12px;margin:15px 0">
+      <p style="font-size:13px;opacity:.7">Pay via any UPI app</p>
+      <button class="btn buy" style="width:100%" onclick="showDownload()">I Have Paid</button>
+      <a id="downloadBtn" class="btn preview" target="_blank" style="display:none;margin-top:12px">Download ZIP</a>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== TEMPLATE DATA (30 TEMPLATES) ===== */
+const templates = Array.from({length:30},(_,i)=>({
+  id:i+1,
+  title:`Template ${i+1}`,
+  category:["Business","Portfolio","Hotel","Restaurant"][i%4],
+  thumb:`https://picsum.photos/400/300?random=${i+1}`,
+  preview:`https://username.github.io/templates-store/previews/template${i+1}/`,
+  download:`https://drive.google.com/file/d/ZIP_ID_${i+1}/view`
+}));
+
+const grid=document.getElementById("grid");
+
+/* RENDER */
+templates.forEach(t=>{
+  grid.innerHTML+=`
+  <div class="card" data-cat="${t.category}">
+    <img src="${t.thumb}">
+    <div class="info">
+      <h4>${t.title}</h4>
+      <div class="price">₹199</div>
+      <div class="buttons">
+        <button class="btn preview" onclick="event.stopPropagation(); openPreview('${t.preview}','${t.title}')">Live Preview</button>
+        <button class="btn buy" onclick="event.stopPropagation(); openPayment('${t.title}','${t.download}')">Get Source</button>
+      </div>
+    </div>
+  </div>`;
+});
+
+/* FILTER */
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const cat=btn.dataset.cat;
+    document.querySelectorAll('.card').forEach(card=>{
+      card.style.display=(cat==='All'||card.dataset.cat===cat)?'block':'none';
+    });
+  };
+});
+
+/* PREVIEW */
+function openPreview(link,title){
+  document.getElementById('pTitle').innerText=title;
+  document.getElementById('previewFrame').src=link;
+  document.getElementById('previewBox').style.display='flex';
+}
+function closePreview(){
+  document.getElementById('previewBox').style.display='none';
+  document.getElementById('previewFrame').src='';
+}
+function setMobile(){document.getElementById('previewModal').classList.add('mobile')}
+function setDesktop(){document.getElementById('previewModal').classList.remove('mobile')}
+
+/* PAYMENT */
+let currentDownload='';
+function openPayment(title,link){
+  document.getElementById('payTitle').innerText=title;
+  currentDownload=link;
+  document.getElementById('paymentBox').style.display='flex';
+  document.getElementById('downloadBtn').style.display='none';
+}
+function closePayment(){document.getElementById('paymentBox').style.display='none'}
+function showDownload(){
+  const btn=document.getElementById('downloadBtn');
+  btn.href=currentDownload;
+  btn.style.display='block';
+}
+</script>
+
+</body>
+</html>
